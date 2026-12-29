@@ -2,7 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue("--" + n).trim();
-  const INK = v("ink"), INK2 = v("ink-2"), BAR = v("bar"), RULE = v("rule"), TRAFFIC = "#a9b5c9";
+  const INK = v("ink"), INK2 = v("ink-2"), BAR = v("bar"), RULE = v("rule"), TRAFFIC = "#c3cfea", REAL = v("blue"), SHUF = "#a3b4dc";
   const FONT = v("sans");
   const NAMES = {
     raw: "A 只看最近 8 槽", raw_H: "B 加上 Ĥ", raw_stats: "C 加上自相關與變異係數", raw_L: "D 直接看 256 槽", raw_trueH: "E 加上真正的 H",
@@ -23,15 +23,7 @@
     g.font = "13px " + FONT; g.textBaseline = "middle";
     return { g, w, h: H };
   }
-  /* sprocket holes: one hole every 10 slots, they move with the data */
-  function holes(g, x0, x1, ys, slot, px) {
-    g.strokeStyle = RULE; g.fillStyle = "#fff"; g.lineWidth = 1;
-    for (let s = Math.ceil(slot / 10) * 10; ; s += 10) {
-      const x = x0 + (s - slot) * px; if (x > x1) break;
-      for (const y of ys) { g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.stroke(); }
-    }
-  }
-  /* alternating green bars double as gridlines */
+  /* alternating bands double as gridlines */
   function bands(g, x0, x1, y, lo, hi, step, label) {
     let k = 0;
     for (let a = lo; a < hi - 1e-9; a += step, k++) {
@@ -70,14 +62,13 @@
       const n = Math.min(Math.floor((x1 - x0) / (w < 640 ? 4 : 6)), d.r.length), px = (x1 - x0) / n, start = Math.floor((d.r.length - n) * 0.35);
       let top = 0; for (let k = 0; k < n; k++) top = Math.max(top, d.r[start + k], d.s[start + k]);
       const step = top > 4 ? 1 : top > 2 ? 0.5 : 0.25; top = Math.ceil(top / step) * step;
-      const ph = (h - 40) / 2 - 24;
-      [[d.r, 42, "真實流量", INK], [d.s, 42 + ph + 26, "打亂順序", INK2]].forEach(([a, y0, name, col]) => {
+      const ph = (h - 74) / 2;
+      [[d.r, 30, "真實流量", REAL], [d.s, 30 + ph + 34, "打亂順序", SHUF]].forEach(([a, y0, name, col]) => {
         const y = q => y0 + ph - q / top * ph;
         bands(g, x0, x1, y, 0, top, step, a => a % 1 === 0 ? a + " 倍" : null);
         g.fillStyle = col; for (let k = 0; k < n; k++) { const q = a[start + k]; g.fillRect(x0 + k * px + .5, y(q), Math.max(1, px - 1), y(0) - y(q)); }
         title(g, name, x0, y0 - 12);
       });
-      holes(g, x0, x1, [9, h - 9], start % 10, px);
       const sec = F[i] / 100; $("memScale").textContent = sec + " 秒";
       $("memRead").textContent = `每根長條的起伏大約是平均的 ${Math.round(d.cr * 100)}%（真實流量）和 ${Math.round(d.cs * 100)}%（打亂順序）。` + (i === 0 ? "這時候兩條的起伏一樣大。" : i >= 5 ? `真實流量的起伏是打亂後的 ${Math.round(d.cr / d.cs)} 倍。` : "");
     }
@@ -88,7 +79,7 @@
   /* one frame of the strip chart: arrivals + bandwidth, queue, H */
   function strip(cv, o) {
     const { g, w, h } = fit(cv), x0 = 46, x1 = w - 12, n = o.window, px = (x1 - x0) / n, s = o.s, t0 = o.t0;
-    const yTop = 42, yBot = h - 20, parts = o.showH ? [.56, .22, .22] : [.70, .30], gap = 28, tot = yBot - yTop - gap * (parts.length - 1);
+    const yTop = 30, yBot = h - 10, parts = o.showH ? [.56, .22, .22] : [.70, .30], gap = 28, tot = yBot - yTop - gap * (parts.length - 1);
     const rects = []; parts.reduce((y, p) => { rects.push([y, p * tot]); return y + p * tot + gap; }, yTop);
     const X = t => x0 + (t - t0) * px, Y = (r, lo, hi) => q => r[0] + r[1] - (Math.max(lo, Math.min(hi, q)) - lo) / (hi - lo) * r[1];
     const end = Math.min(o.end, t0 + n);
@@ -106,7 +97,7 @@
       }
       g.fillStyle = v("hhat_lp"); for (let t = Math.max(t0, l.t0); t < end && t - l.t0 < l.len; t++) if (l.drop[t - l.t0] > 0) { g.beginPath(); g.moveTo(X(t + .5) - 5, rects[1][0] - 1); g.lineTo(X(t + .5) + 5, rects[1][0] - 1); g.lineTo(X(t + .5), rects[1][0] + 8); g.fill(); }
     });
-    title(g, o.lines.length > 1 ? "到達的封包（灰）和分到的頻寬（線）" : "到達的封包（灰）和你給的頻寬（線）", x0, rects[0][0] - 12); title(g, "排隊長度", x0, rects[1][0] - 12);
+    title(g, o.lines.length > 1 ? "到達的封包（長條）和分到的頻寬（線）" : "到達的封包（長條）和你給的頻寬（線）", x0, rects[0][0] - 12); title(g, "排隊長度", x0, rects[1][0] - 12);
     if (o.showH) {
       const yH = Y(rects[2], .3, 1.1); bands(g, x0, x1, yH, .3, 1.1, .2, a => a.toFixed(1));
       if (s.H && o.trueH) { g.strokeStyle = INK2; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.beginPath(); for (let t = t0; t < end; t++) { t === t0 ? g.moveTo(X(t), yH(s.H[t])) : g.lineTo(X(t), yH(s.H[t])); g.lineTo(X(t + 1), yH(s.H[t])); } g.stroke(); g.setLineDash([]); }
@@ -114,7 +105,6 @@
       title(g, s.H && o.trueH ? "Ĥ（實線）和真正的 H（虛線）" : "Ĥ", x0, rects[2][0] - 12);
     }
     if (o.end < t0 + n) { g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(X(o.end) + .5, yTop - 4); g.lineTo(X(o.end) + .5, yBot); g.stroke(); }
-    holes(g, x0, x1, [9, h - 9], t0, px);
     return { x0, x1, px, X };
   }
 
@@ -156,7 +146,7 @@
     function drawMini() {
       const { g, w, h } = fit(mini), T = S.s.T - L, X = t => t / T * w;
       g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
-      if (S.s.H) { g.fillStyle = "#cfe6d5"; let a = -1; for (let t = 0; t <= T; t++) { const on = t < T && S.s.H[t + L] > .7; if (on && a < 0) a = t; if (!on && a >= 0) { g.fillRect(X(a), 0, X(t) - X(a), h); a = -1; } } }
+      if (S.s.H) { g.fillStyle = "#d3e0fb"; let a = -1; for (let t = 0; t <= T; t++) { const on = t < T && S.s.H[t + L] > .7; if (on && a < 0) a = t; if (!on && a >= 0) { g.fillRect(X(a), 0, X(t) - X(a), h); a = -1; } } }
       g.strokeStyle = INK2; g.lineWidth = 1; g.beginPath(); for (let t = 0; t < T; t += 8) { const y = h - 4 - (Math.max(.3, Math.min(1.1, S.s.Hhat[t + L])) - .3) / .8 * (h - 8); t ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke();
       g.strokeStyle = RULE; g.strokeRect(.5, .5, w - 1, h - 1);
       const a = X(S.t0 - L), b = X(Math.min(T, S.t0 - L + S.win)); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(a + 1, 1, Math.max(6, b - a), h - 2);

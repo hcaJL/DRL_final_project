@@ -28,11 +28,9 @@ data/nets/           25 個訓練好的 DQN（5 組 × 5 次訓練）
 data/traffic.js      測試流量，真實流量取三段等間隔的片段
 data/bellcore.js     BC-pAug89 每 0.01 秒的封包數
 data/results.js      報告的結果數字
-fonts/               標題字型（只包含用到的字）
-tools/               匯出資料、比對結果、製作字型的程式
+tools/               匯出資料、比對結果的程式
 ```
 
 ## 資料與授權
 
 - 真實流量：W. E. Leland and D. V. Wilson, [Bellcore Ethernet traces](https://ita.ee.lbl.gov/html/contrib/BC.html), The Internet Traffic Archive.
-- 標題字型：[芫荽 Iansui](https://github.com/ButTaiwan/iansui)，SIL Open Font License 1.1（見 `fonts/OFL.txt`）。

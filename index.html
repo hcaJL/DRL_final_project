@@ -5,35 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>利用碎形特徵改善網路頻寬分配</title>
 <meta name="description" content="深度強化學習期末專題的互動版：看 DQN agent 怎麼分配網路頻寬，也可以自己下場試試。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23dcefe0'/%3E%3Cpath d='M2 14V9h2v5zm4 0V4h2v10zm4 0V7h2v7z' fill='%2317233b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f3263' rx='3'/%3E%3Cpath d='M2 14V9h2v5zm4 0V4h2v10zm4 0V7h2v7z' fill='%238fb0ff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="wrap top">
+<header class="hero">
+<div class="wrap">
   <h1>利用碎形特徵改善網路頻寬分配</h1>
-  <p class="lead">網路流量不只忽高忽低，還會「黏」：忙的時候，接下來常常也忙。這個專題想知道，如果告訴 AI 流量現在有多黏，它能不能把頻寬分配得更好。</p>
+  <p class="lead">網路流量有「自相似」的特性，不管用一秒還是一分鐘來看，忽高忽低的樣子都差不多。這個專題想知道，把這個特性的強弱告訴 agent，它能不能把網路資源分配得更好。</p>
   <nav aria-label="頁面內容">
     <a href="#memory">流量的記憶</a>
     <a href="#lab">看 agent 分配</a>
     <a href="#game">換你分配</a>
     <a href="#results">實驗結果</a>
   </nav>
+</div>
+<svg class="sky" viewBox="0 0 1920 260" preserveAspectRatio="none" aria-hidden="true"><rect x="3" y="164" width="14" height="96"/><rect x="23" y="227" width="14" height="33"/><rect x="43" y="168" width="14" height="92"/><rect x="63" y="169" width="14" height="91"/><rect x="83" y="176" width="14" height="84"/><rect x="103" y="137" width="14" height="123"/><rect x="123" y="159" width="14" height="101"/><rect x="143" y="187" width="14" height="73"/><rect x="163" y="128" width="14" height="132"/><rect x="183" y="167" width="14" height="93"/><rect x="203" y="165" width="14" height="95"/><rect x="223" y="134" width="14" height="126"/><rect x="243" y="180" width="14" height="80"/><rect x="263" y="167" width="14" height="93"/><rect x="283" y="134" width="14" height="126"/><rect x="303" y="195" width="14" height="65"/><rect x="323" y="65" width="14" height="195"/><rect x="343" y="166" width="14" height="94"/><rect x="363" y="193" width="14" height="67"/><rect x="383" y="133" width="14" height="127"/><rect x="403" y="178" width="14" height="82"/><rect x="423" y="167" width="14" height="93"/><rect x="443" y="163" width="14" height="97"/><rect x="463" y="203" width="14" height="57"/><rect x="483" y="184" width="14" height="76"/><rect x="503" y="154" width="14" height="106"/><rect x="523" y="183" width="14" height="77"/><rect x="543" y="122" width="14" height="138"/><rect x="563" y="194" width="14" height="66"/><rect x="583" y="224" width="14" height="36"/><rect x="603" y="233" width="14" height="27"/><rect x="623" y="201" width="14" height="59"/><rect x="643" y="165" width="14" height="95"/><rect x="663" y="171" width="14" height="89"/><rect x="683" y="115" width="14" height="145"/><rect x="703" y="187" width="14" height="73"/><rect x="723" y="200" width="14" height="60"/><rect x="743" y="154" width="14" height="106"/><rect x="763" y="149" width="14" height="111"/><rect x="783" y="193" width="14" height="67"/><rect x="803" y="127" width="14" height="133"/><rect x="823" y="179" width="14" height="81"/><rect x="843" y="203" width="14" height="57"/><rect x="863" y="131" width="14" height="129"/><rect x="883" y="217" width="14" height="43"/><rect x="903" y="171" width="14" height="89"/><rect x="923" y="166" width="14" height="94"/><rect x="943" y="201" width="14" height="59"/><rect x="963" y="138" width="14" height="122"/><rect x="983" y="187" width="14" height="73"/><rect x="1003" y="198" width="14" height="62"/><rect x="1023" y="115" width="14" height="145"/><rect x="1043" y="149" width="14" height="111"/><rect x="1063" y="140" width="14" height="120"/><rect x="1083" y="120" width="14" height="140"/><rect x="1103" y="124" width="14" height="136"/><rect x="1123" y="99" width="14" height="161"/><rect x="1143" y="97" width="14" height="163"/><rect x="1163" y="180" width="14" height="80"/><rect x="1183" y="109" width="14" height="151"/><rect x="1203" y="139" width="14" height="121"/><rect x="1223" y="136" width="14" height="124"/><rect x="1243" y="39" width="14" height="221"/><rect x="1263" y="146" width="14" height="114"/><rect x="1283" y="128" width="14" height="132"/><rect x="1303" y="10" width="14" height="250"/><rect x="1323" y="155" width="14" height="105"/><rect x="1343" y="132" width="14" height="128"/><rect x="1363" y="162" width="14" height="98"/><rect x="1383" y="169" width="14" height="91"/><rect x="1403" y="188" width="14" height="72"/><rect x="1423" y="164" width="14" height="96"/><rect x="1443" y="243" width="14" height="17"/><rect x="1463" y="178" width="14" height="82"/><rect x="1483" y="190" width="14" height="70"/><rect x="1503" y="214" width="14" height="46"/><rect x="1523" y="148" width="14" height="112"/><rect x="1543" y="227" width="14" height="33"/><rect x="1563" y="200" width="14" height="60"/><rect x="1583" y="187" width="14" height="73"/><rect x="1603" y="193" width="14" height="67"/><rect x="1623" y="167" width="14" height="93"/><rect x="1643" y="161" width="14" height="99"/><rect x="1663" y="221" width="14" height="39"/><rect x="1683" y="142" width="14" height="118"/><rect x="1703" y="96" width="14" height="164"/><rect x="1723" y="219" width="14" height="41"/><rect x="1743" y="127" width="14" height="133"/><rect x="1763" y="204" width="14" height="56"/><rect x="1783" y="224" width="14" height="36"/><rect x="1803" y="153" width="14" height="107"/><rect x="1823" y="216" width="14" height="44"/><rect x="1843" y="197" width="14" height="63"/><rect x="1863" y="168" width="14" height="92"/><rect x="1883" y="199" width="14" height="61"/><rect x="1903" y="188" width="14" height="72"/></svg>
 </header>
 
 <main>
 <section id="memory" class="wrap">
-  <h2>把時間拉遠，真實流量還是一樣有忙有閒</h2>
+  <h2>把時間拉遠，真實流量依然忽高忽低</h2>
   <p class="text">上面是 1989 年在 Bellcore 錄下的真實網路流量。下面是同一份資料，只是把時槽的順序打亂。兩條用的數字完全一樣，差別只在先後順序。拉動滑桿，讓每根長條代表更長的時間。</p>
+  <div class="card">
   <div class="paper">
-    <canvas id="memCanvas" height="380" role="img" aria-label="真實流量與打亂順序後的流量，在選定的時間尺度下的長條圖"></canvas>
+    <canvas id="memCanvas" height="360" role="img" aria-label="真實流量與打亂順序後的流量，在選定的時間尺度下的長條圖"></canvas>
   </div>
   <div class="controls">
     <label class="grow">每根長條代表 <output id="memScale" class="big">0.01 秒</output>
       <input id="memSlider" type="range" min="0" max="6" step="1" value="0" aria-describedby="memRead">
     </label>
   </div>
-  <p id="memRead" class="text result" aria-live="polite"></p>
-  <p class="text">順序打亂之後，忙和閒會互相抵消，一拉遠就變平。真實流量拉到 10 秒還是有忙有閒，這就是長記憶，也叫自相似，是碎形的特徵。Hurst 指數 H 用一個數字描述它：0.5 代表沒有記憶，越接近 1 記憶越長。</p>
+  <p id="memRead" class="result" aria-live="polite"></p>
+  </div>
+  <p class="text">順序打亂之後，流量的高低會互相抵消，時間一拉遠就趨於平緩。真實流量拉到 10 秒仍然有明顯的起伏，這就是長記憶，也是自相似，也就是碎形的特徵。Hurst 指數 H 用一個數字描述它：0.5 代表沒有記憶，越接近 1 記憶越長。</p>
 </section>
 
 <section id="lab" class="wrap">
@@ -53,7 +58,8 @@
   </table>
   </div>
 
-  <div class="controls">
+  <div class="card">
+  <div class="controls first">
     <label>流量
       <select id="labTraffic">
         <option value="fgn">模擬：記憶時有時無（報告的測試流量）</option>
@@ -77,7 +83,7 @@
   </div>
 
   <div class="paper">
-    <canvas id="labCanvas" height="500" role="img" aria-label="流量、兩個 agent 給的頻寬、排隊長度與 Ĥ 隨時間的變化"></canvas>
+    <canvas id="labCanvas" height="480" role="img" aria-label="流量、兩個 agent 給的頻寬、排隊長度與 Ĥ 隨時間的變化"></canvas>
     <div id="tip" class="tip" hidden></div>
   </div>
   <canvas id="miniCanvas" class="mini" height="54" tabindex="0" role="slider" aria-label="播放位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
@@ -99,13 +105,15 @@
     <tbody></tbody>
   </table>
   </div>
-  <p id="labRead" class="text result" aria-live="polite"></p>
+  <p id="labRead" class="result" aria-live="polite"></p>
+  </div>
 </section>
 
 <section id="game" class="wrap">
   <h2>換你來分配頻寬</h2>
   <p class="text">流量會自己一直來，你隨時可以改頻寬，規則和 agent 一樣。按下面的數字，或用鍵盤的 ← → 調整。玩完會和 agent 比同一段流量。可以先不看 Ĥ 玩一次，再打開 Ĥ 玩一次，感受一下 A 組和 B 組的差別。</p>
-  <div class="paper"><canvas id="gameCanvas" height="400" role="img" aria-label="遊戲畫面：到達的封包、你給的頻寬與排隊長度"></canvas></div>
+  <div class="card">
+  <div class="paper"><canvas id="gameCanvas" height="380" role="img" aria-label="遊戲畫面：到達的封包、你給的頻寬與排隊長度"></canvas></div>
   <div class="controls levels" role="group" aria-label="選擇頻寬" id="levels"></div>
   <div class="controls">
     <button id="gameStart" type="button" class="primary">開始</button>
@@ -116,28 +124,31 @@
       <label><input type="radio" name="gspeed" value="8"><span>快</span></label>
     </fieldset>
   </div>
-  <p id="gameLive" class="text result" aria-live="off"></p>
+  <p id="gameLive" class="result" aria-live="off"></p>
   <div id="gameEnd" hidden>
-    <p id="gameSay" class="text result" aria-live="polite"></p>
+    <p id="gameSay" class="result" aria-live="polite"></p>
     <div class="tablewrap"><table id="gameTable" class="num"><thead><tr><th scope="col">名次</th><th scope="col" class="left">誰來分配</th><th scope="col">平均成本</th><th scope="col">扣掉流量本身需要的頻寬</th></tr></thead><tbody></tbody></table></div>
+  </div>
   </div>
 </section>
 
 <section id="results" class="wrap">
   <h2>報告的完整結果</h2>
   <p class="text">上面只是其中一段流量，輸贏可能是運氣。這裡是每組各訓練 5 次、跑完全部測試流量的平均成本。點是平均，橫線是 95% 信賴區間，越靠左越好。</p>
+  <div class="card">
   <fieldset class="seg wide" id="resTabs"><legend>測試流量</legend>
     <label><input type="radio" name="res" value="fgn" checked><span>模擬（H 會切換）</span></label>
     <label><input type="radio" name="res" value="onoff"><span>模擬（ON/OFF）</span></label>
     <label><input type="radio" name="res" value="lan"><span>真實區域網路</span></label>
     <label><input type="radio" name="res" value="wan"><span>真實廣域網路</span></label>
   </fieldset>
-  <p id="resSay" class="text result" aria-live="polite"></p>
+  <p id="resSay" class="result" aria-live="polite"></p>
   <div class="tablewrap">
   <table id="resTable" class="num res">
     <thead><tr><th scope="col">誰來分配</th><th scope="col" class="plot" id="resAxis"></th><th scope="col">平均成本</th><th scope="col">和 A 組的差</th><th scope="col">p 值</th></tr></thead>
     <tbody></tbody>
   </table>
+  </div>
   </div>
   <h3>所以，碎形特徵有用嗎？</h3>
   <p class="text">在記憶時有時無的流量上有用，但幫助不大，而且一般的統計量也做得到。它的價值是把很長的歷史整理成一個數字，agent 不用自己從 256 個雜亂的數字裡學。在 Bellcore 的真實流量上則沒有看到明顯的改善，可能是因為它幾乎一直都有記憶，Ĥ 能多提供的訊息就少了。</p>
@@ -145,8 +156,8 @@
 </section>
 </main>
 
-<footer class="wrap">
-  <p>深度強化學習及其應用，期末專題。網頁與資料放在 <a href="https://github.com/hcaJL/DRL_final_project">GitHub</a>。真實流量來自 <a href="https://ita.ee.lbl.gov/html/contrib/BC.html">The Internet Traffic Archive</a>，由 W. E. Leland 與 D. V. Wilson 提供。</p>
+<footer>
+  <p class="wrap">深度強化學習及其應用，期末專題。網頁與資料放在 <a href="https://github.com/hcaJL/DRL_final_project">GitHub</a>。真實流量來自 <a href="https://ita.ee.lbl.gov/html/contrib/BC.html">The Internet Traffic Archive</a>，由 W. E. Leland 與 D. V. Wilson 提供。</p>
 </footer>
 <noscript><p class="wrap">這個頁面需要開啟 JavaScript 才能執行模擬。</p></noscript>
 <script src="js/sim.js"></script>
