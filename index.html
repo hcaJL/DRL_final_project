@@ -4,160 +4,236 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>利用碎形特徵改善網路頻寬分配</title>
-<meta name="description" content="深度強化學習期末專題的互動版：看 DQN agent 怎麼分配網路頻寬，也可以自己下場試試。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f3263' rx='3'/%3E%3Cpath d='M2 14V9h2v5zm4 0V4h2v10zm4 0V7h2v7z' fill='%238fb0ff'/%3E%3C/svg%3E">
+<meta name="description" content="深度強化學習期末專題的互動版：觀察 DQN agent 如何分配網路頻寬，也可以親自操作。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f3263' rx='4'/%3E%3Cpath d='M3 13V9h2v4zm4 0V4h2v9zm4 0V7h2v6z' fill='%237fd6ea'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="hero">
-<div class="wrap">
-  <h1>利用碎形特徵改善網路頻寬分配</h1>
-  <p class="lead">網路流量有「自相似」的特性，不管用一秒還是一分鐘來看，忽高忽低的樣子都差不多。這個專題想知道，把這個特性的強弱告訴 agent，它能不能把網路資源分配得更好。</p>
-  <nav aria-label="頁面內容">
-    <a href="#memory">流量的記憶</a>
-    <a href="#lab">看 agent 分配</a>
-    <a href="#game">換你分配</a>
-    <a href="#results">實驗結果</a>
-  </nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/><circle cx="12" cy="14.5" r="1.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.5v.5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-3 8 3 14 0v9c-6 3-9-3-14 0"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 14l3-4 3 3 5-7"/></symbol>
+</svg>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="#1f3263"/><path d="M3 13V9h2v4zm4 0V4h2v9zm4 0V7h2v6z" fill="#7fd6ea"/></svg><span>碎形頻寬分配實驗</span></a>
+    <nav aria-label="頁面內容">
+      <a href="#memory">自相似</a><a href="#groups">五組 agent</a><a href="#lab">觀察分配</a><a href="#game">親自操作</a><a href="#results">實驗結果</a>
+    </nav>
+  </div>
 </div>
-<svg class="sky" viewBox="0 0 1920 260" preserveAspectRatio="none" aria-hidden="true"><rect x="3" y="164" width="14" height="96"/><rect x="23" y="227" width="14" height="33"/><rect x="43" y="168" width="14" height="92"/><rect x="63" y="169" width="14" height="91"/><rect x="83" y="176" width="14" height="84"/><rect x="103" y="137" width="14" height="123"/><rect x="123" y="159" width="14" height="101"/><rect x="143" y="187" width="14" height="73"/><rect x="163" y="128" width="14" height="132"/><rect x="183" y="167" width="14" height="93"/><rect x="203" y="165" width="14" height="95"/><rect x="223" y="134" width="14" height="126"/><rect x="243" y="180" width="14" height="80"/><rect x="263" y="167" width="14" height="93"/><rect x="283" y="134" width="14" height="126"/><rect x="303" y="195" width="14" height="65"/><rect x="323" y="65" width="14" height="195"/><rect x="343" y="166" width="14" height="94"/><rect x="363" y="193" width="14" height="67"/><rect x="383" y="133" width="14" height="127"/><rect x="403" y="178" width="14" height="82"/><rect x="423" y="167" width="14" height="93"/><rect x="443" y="163" width="14" height="97"/><rect x="463" y="203" width="14" height="57"/><rect x="483" y="184" width="14" height="76"/><rect x="503" y="154" width="14" height="106"/><rect x="523" y="183" width="14" height="77"/><rect x="543" y="122" width="14" height="138"/><rect x="563" y="194" width="14" height="66"/><rect x="583" y="224" width="14" height="36"/><rect x="603" y="233" width="14" height="27"/><rect x="623" y="201" width="14" height="59"/><rect x="643" y="165" width="14" height="95"/><rect x="663" y="171" width="14" height="89"/><rect x="683" y="115" width="14" height="145"/><rect x="703" y="187" width="14" height="73"/><rect x="723" y="200" width="14" height="60"/><rect x="743" y="154" width="14" height="106"/><rect x="763" y="149" width="14" height="111"/><rect x="783" y="193" width="14" height="67"/><rect x="803" y="127" width="14" height="133"/><rect x="823" y="179" width="14" height="81"/><rect x="843" y="203" width="14" height="57"/><rect x="863" y="131" width="14" height="129"/><rect x="883" y="217" width="14" height="43"/><rect x="903" y="171" width="14" height="89"/><rect x="923" y="166" width="14" height="94"/><rect x="943" y="201" width="14" height="59"/><rect x="963" y="138" width="14" height="122"/><rect x="983" y="187" width="14" height="73"/><rect x="1003" y="198" width="14" height="62"/><rect x="1023" y="115" width="14" height="145"/><rect x="1043" y="149" width="14" height="111"/><rect x="1063" y="140" width="14" height="120"/><rect x="1083" y="120" width="14" height="140"/><rect x="1103" y="124" width="14" height="136"/><rect x="1123" y="99" width="14" height="161"/><rect x="1143" y="97" width="14" height="163"/><rect x="1163" y="180" width="14" height="80"/><rect x="1183" y="109" width="14" height="151"/><rect x="1203" y="139" width="14" height="121"/><rect x="1223" y="136" width="14" height="124"/><rect x="1243" y="39" width="14" height="221"/><rect x="1263" y="146" width="14" height="114"/><rect x="1283" y="128" width="14" height="132"/><rect x="1303" y="10" width="14" height="250"/><rect x="1323" y="155" width="14" height="105"/><rect x="1343" y="132" width="14" height="128"/><rect x="1363" y="162" width="14" height="98"/><rect x="1383" y="169" width="14" height="91"/><rect x="1403" y="188" width="14" height="72"/><rect x="1423" y="164" width="14" height="96"/><rect x="1443" y="243" width="14" height="17"/><rect x="1463" y="178" width="14" height="82"/><rect x="1483" y="190" width="14" height="70"/><rect x="1503" y="214" width="14" height="46"/><rect x="1523" y="148" width="14" height="112"/><rect x="1543" y="227" width="14" height="33"/><rect x="1563" y="200" width="14" height="60"/><rect x="1583" y="187" width="14" height="73"/><rect x="1603" y="193" width="14" height="67"/><rect x="1623" y="167" width="14" height="93"/><rect x="1643" y="161" width="14" height="99"/><rect x="1663" y="221" width="14" height="39"/><rect x="1683" y="142" width="14" height="118"/><rect x="1703" y="96" width="14" height="164"/><rect x="1723" y="219" width="14" height="41"/><rect x="1743" y="127" width="14" height="133"/><rect x="1763" y="204" width="14" height="56"/><rect x="1783" y="224" width="14" height="36"/><rect x="1803" y="153" width="14" height="107"/><rect x="1823" y="216" width="14" height="44"/><rect x="1843" y="197" width="14" height="63"/><rect x="1863" y="168" width="14" height="92"/><rect x="1883" y="199" width="14" height="61"/><rect x="1903" y="188" width="14" height="72"/></svg>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <h1>利用碎形特徵<br>改善網路頻寬分配</h1>
+      <p class="lead">網路流量具有自相似的特性，不論以一秒或一分鐘為單位觀察，起伏的樣子都很接近。這個專題把這項特性的強度提供給 DQN agent，檢驗它能不能把網路資源分配得更好。</p>
+      <div class="cta"><a class="btn light" href="#lab">觀察 agent 分配</a><a class="btn ghost" href="#game">親自操作</a></div>
+    </div>
+    <div class="device">
+      <div class="device-head"><strong>B 組 agent 分配過程</strong><span class="live" id="heroLive">模擬中</span></div>
+      <canvas id="heroCanvas" height="230" role="img" aria-label="B 組 agent 即時分配頻寬的動畫，長條是到達的封包，線是分到的頻寬"></canvas>
+      <div class="legend"><span><i class="k cols"></i>到達的封包</span><span><i class="k line" style="--c:#ff8a4c"></i>分到的頻寬</span></div>
+      <dl class="stats">
+        <div><dt>平均成本</dt><dd id="hCost">–</dd></div>
+        <div><dt>排隊長度</dt><dd id="hQ">–</dd></div>
+        <div><dt>估計的 Ĥ</dt><dd id="hH">–</dd></div>
+        <div><dt>目前流量</dt><dd id="hR">–</dd></div>
+      </dl>
+    </div>
+  </div>
 </header>
 
 <main>
 <section id="memory" class="wrap">
-  <h2>把時間拉遠，真實流量依然忽高忽低</h2>
-  <p class="text">上面是 1989 年在 Bellcore 錄下的真實網路流量。下面是同一份資料，只是把時槽的順序打亂。兩條用的數字完全一樣，差別只在先後順序。拉動滑桿，讓每根長條代表更長的時間。</p>
-  <div class="card">
-  <div class="paper">
-    <canvas id="memCanvas" height="360" role="img" aria-label="真實流量與打亂順序後的流量，在選定的時間尺度下的長條圖"></canvas>
+  <div class="head">
+    <h2>真實流量的自相似</h2>
+    <p>上圖是 1989 年在 Bellcore 錄下的真實流量，下圖是同一份資料打亂順序後的結果。兩者的數值完全相同，只有先後順序不同。拉動滑桿，把時間尺度逐漸拉大。</p>
   </div>
-  <div class="controls">
-    <label class="grow">每根長條代表 <output id="memScale" class="big">0.01 秒</output>
-      <input id="memSlider" type="range" min="0" max="6" step="1" value="0" aria-describedby="memRead">
-    </label>
+  <div class="bench">
+    <div class="card">
+      <div class="stage"><canvas id="memCanvas" height="556" role="img" aria-label="真實流量與打亂順序後的流量，在選定的時間尺度下的長條圖"></canvas></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3><svg><use href="#i-sliders"/></svg>觀察尺度</h3>
+        <div class="field">
+          <div class="row"><label for="memSlider">每根長條代表</label><output id="memScale">0.01 秒</output></div>
+          <input id="memSlider" type="range" min="0" max="6" step="1" value="0">
+          <div class="ends"><span>0.01 秒</span><span>10 秒</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-gauge"/></svg>起伏程度</h3>
+        <dl class="tiles">
+          <div><dt><i class="sw" style="--c:#4da3ff"></i>真實流量</dt><dd id="mReal"></dd></div>
+          <div><dt><i class="sw" style="--c:#8b9cc4"></i>打亂順序</dt><dd id="mShuf"></dd></div>
+        </dl>
+        <p class="note" id="memRead" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-info"/></svg>Hurst 指數</h3>
+        <p class="note">順序打亂後，高低會互相抵消，時間拉長就趨於平緩。真實流量則仍有明顯的起伏，代表它具有長記憶。Hurst 指數 H 用一個數字描述這個強度，0.5 代表沒有記憶，越接近 1 記憶越長。</p>
+      </div>
+    </div>
   </div>
-  <p id="memRead" class="result" aria-live="polite"></p>
+</section>
+
+<section id="groups" class="wrap">
+  <div class="head">
+    <h2>五組 agent 看到的資訊</h2>
+    <p>每一組都看得到最近 8 個時槽的流量、排隊長度和上一次分配的頻寬，差別在於額外提供的資訊。</p>
   </div>
-  <p class="text">順序打亂之後，流量的高低會互相抵消，時間一拉遠就趨於平緩。真實流量拉到 10 秒仍然有明顯的起伏，這就是長記憶，也是自相似，也就是碎形的特徵。Hurst 指數 H 用一個數字描述它：0.5 代表沒有記憶，越接近 1 記憶越長。</p>
+  <ul class="groups">
+    <li style="--c:var(--A)"><b>A</b><h3>基準組</h3><p>沒有額外資訊。</p></li>
+    <li style="--c:var(--B)" class="on"><b>B</b><h3>碎形特徵</h3><p>用最近 256 個時槽估計出來的 Ĥ。</p></li>
+    <li style="--c:var(--C)"><b>C</b><h3>一般統計量</h3><p>最近 256 個時槽的自相關與變異係數。</p></li>
+    <li style="--c:var(--D)"><b>D</b><h3>原始資料</h3><p>最近 256 個時槽的完整流量，不做整理。</p></li>
+    <li style="--c:var(--E)"><b>E</b><h3>參考上限</h3><p>真正的 H。真實網路無法得知，只供比較。</p></li>
+  </ul>
 </section>
 
 <section id="lab" class="wrap">
-  <h2>同一段流量，兩個 agent 會怎麼分配頻寬</h2>
-  <p class="text">每個時槽，agent 要先決定頻寬，封包才會到。給太多是浪費，給太少封包就得排隊，隊伍超過 30 個會掉包。成本是頻寬，加上 2 倍的排隊長度，再加上 5 倍的掉包數，越低越好。這裡跑的就是報告裡訓練好的 agent。</p>
-
-  <div class="tablewrap">
-  <table class="groups">
-    <caption>五組 agent 都看得到最近 8 個時槽的流量、排隊長度和上一次給的頻寬，差別在另外還看得到什麼。</caption>
-    <tbody>
-      <tr><th scope="row"><i class="sw" style="--c:var(--A)"></i>A</th><td>沒有別的</td></tr>
-      <tr><th scope="row"><i class="sw" style="--c:var(--B)"></i>B</th><td>Ĥ，用最近 256 個時槽估計出來的 H</td></tr>
-      <tr><th scope="row"><i class="sw" style="--c:var(--C)"></i>C</th><td>最近 256 個時槽的自相關與變異係數，兩個一般的統計量</td></tr>
-      <tr><th scope="row"><i class="sw" style="--c:var(--D)"></i>D</th><td>最近 256 個時槽的原始流量，不幫它整理</td></tr>
-      <tr><th scope="row"><i class="sw" style="--c:var(--E)"></i>E</th><td>真正的 H。真實網路不會知道，只當作參考上限</td></tr>
-    </tbody>
-  </table>
+  <div class="head">
+    <h2>觀察 agent 如何分配</h2>
+    <p>每個時槽開始前，agent 必須先決定頻寬。給得太多會浪費，給得太少封包就得排隊，超過 30 個便會掉包。這裡執行的是報告中訓練完成的 agent。</p>
   </div>
-
-  <div class="card">
-  <div class="controls first">
-    <label>流量
-      <select id="labTraffic">
-        <option value="fgn">模擬：記憶時有時無（報告的測試流量）</option>
-        <option value="custom">模擬：自己調整 H</option>
-        <option value="onoff">模擬：50 個使用者各自開開關關</option>
-        <option value="lan">真實：1989 年的區域網路</option>
-        <option value="wan">真實：1989 年的廣域網路</option>
-      </select>
-    </label>
-    <button id="labNext" type="button">換一段流量</button>
-    <label id="labHWrap" hidden><span>H</span> <output id="labHOut">0.85</output>
-      <input id="labH" type="range" min="0.5" max="0.95" step="0.05" value="0.85">
-    </label>
-  </div>
-  <div class="controls">
-    <label><i class="sw" id="sw1"></i>粗線 <select id="p1"></select></label>
-    <label><i class="sw" id="sw2"></i>細線 <select id="p2"></select></label>
-    <label>第幾次訓練
-      <select id="labSeed"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option></select>
-    </label>
-  </div>
-
-  <div class="paper">
-    <canvas id="labCanvas" height="480" role="img" aria-label="流量、兩個 agent 給的頻寬、排隊長度與 Ĥ 隨時間的變化"></canvas>
-    <div id="tip" class="tip" hidden></div>
-  </div>
-  <canvas id="miniCanvas" class="mini" height="54" tabindex="0" role="slider" aria-label="播放位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-  <p class="hint" id="miniHint">這條是整段流量的縮圖，線是 Ĥ，深色底是真的有長記憶的時段。點一下可以跳到那裡。</p>
-  <div class="controls">
-    <button id="play" type="button" class="primary">播放</button>
-    <fieldset class="seg"><legend>速度</legend>
-      <label><input type="radio" name="speed" value="12"><span>慢</span></label>
-      <label><input type="radio" name="speed" value="40" checked><span>中</span></label>
-      <label><input type="radio" name="speed" value="200"><span>快</span></label>
-    </fieldset>
-    <button id="toEnd" type="button">直接跑完</button>
-  </div>
-
-  <div class="tablewrap">
-  <table id="score" class="num">
-    <caption id="scoreCap"></caption>
-    <thead><tr><th scope="col">誰來分配</th><th scope="col">平均成本</th><th scope="col">頻寬</th><th scope="col">排隊</th><th scope="col">掉包</th></tr></thead>
-    <tbody></tbody>
-  </table>
-  </div>
-  <p id="labRead" class="result" aria-live="polite"></p>
+  <div class="bench">
+    <div class="card">
+      <div class="legend dark"><span><i class="k cols"></i>到達的封包</span><span><i class="k line" id="lg1"></i><span id="lgn1"></span></span><span><i class="k line thin" id="lg2"></i><span id="lgn2"></span></span></div>
+      <div class="stage"><canvas id="labCanvas" height="600" role="img" aria-label="流量、兩個 agent 分配的頻寬、排隊長度與 Ĥ 隨時間的變化"></canvas><div id="tip" class="tip" hidden></div></div>
+      <canvas id="miniCanvas" class="mini" height="46" tabindex="0" role="slider" aria-label="播放位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+      <p class="hint" id="miniHint"></p>
+      <div class="bar">
+        <button id="play" type="button" class="btn primary">播放</button>
+        <button id="toEnd" type="button" class="btn">直接跑完</button>
+        <fieldset class="seg"><legend class="sr">播放速度</legend>
+          <label><input type="radio" name="speed" value="12"><span>慢</span></label>
+          <label><input type="radio" name="speed" value="40" checked><span>中</span></label>
+          <label><input type="radio" name="speed" value="200"><span>快</span></label>
+        </fieldset>
+        <span class="time" id="labTime"></span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3><svg><use href="#i-sliders"/></svg>實驗參數</h3>
+        <div class="field"><label for="labTraffic">流量</label>
+          <select id="labTraffic">
+            <option value="fgn">模擬：H 會切換</option>
+            <option value="custom">模擬：自訂 H</option>
+            <option value="onoff">模擬：ON/OFF 使用者</option>
+            <option value="lan">真實：區域網路</option>
+            <option value="wan">真實：廣域網路</option>
+          </select></div>
+        <div class="field" id="labHWrap" hidden>
+          <div class="row"><label for="labH">Hurst 指數 H</label><output id="labHOut">0.85</output></div>
+          <input id="labH" type="range" min="0.5" max="0.95" step="0.05" value="0.85">
+        </div>
+        <div class="field"><label for="p1"><i class="sw" id="sw1"></i>第一個</label><select id="p1"></select></div>
+        <div class="field"><label for="p2"><i class="sw" id="sw2"></i>第二個</label><select id="p2"></select></div>
+        <div class="field"><label for="labSeed">第幾次訓練</label>
+          <select id="labSeed"><option value="0">第 1 次</option><option value="1">第 2 次</option><option value="2">第 3 次</option><option value="3">第 4 次</option><option value="4">第 5 次</option></select></div>
+        <button id="labNext" type="button" class="btn full">換一段流量</button>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-gauge"/></svg>即時量測</h3>
+        <table id="score" class="versus"><caption id="scoreCap"></caption><thead></thead><tbody></tbody></table>
+        <p class="note" id="labRead" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="game" class="wrap">
-  <h2>換你來分配頻寬</h2>
-  <p class="text">流量會自己一直來，你隨時可以改頻寬，規則和 agent 一樣。按下面的數字，或用鍵盤的 ← → 調整。玩完會和 agent 比同一段流量。可以先不看 Ĥ 玩一次，再打開 Ĥ 玩一次，感受一下 A 組和 B 組的差別。</p>
-  <div class="card">
-  <div class="paper"><canvas id="gameCanvas" height="380" role="img" aria-label="遊戲畫面：到達的封包、你給的頻寬與排隊長度"></canvas></div>
-  <div class="controls levels" role="group" aria-label="選擇頻寬" id="levels"></div>
-  <div class="controls">
-    <button id="gameStart" type="button" class="primary">開始</button>
-    <label class="check"><input type="checkbox" id="gameH"> 給我看 Ĥ</label>
-    <fieldset class="seg"><legend>速度</legend>
-      <label><input type="radio" name="gspeed" value="2"><span>慢</span></label>
-      <label><input type="radio" name="gspeed" value="4" checked><span>中</span></label>
-      <label><input type="radio" name="gspeed" value="8"><span>快</span></label>
-    </fieldset>
+  <div class="head">
+    <h2>親自分配頻寬</h2>
+    <p>流量會持續到達，過程中可以隨時調整頻寬，成本的計算方式和 agent 相同。結束後會與所有 agent 在同一段流量上比較。</p>
   </div>
-  <p id="gameLive" class="result" aria-live="off"></p>
-  <div id="gameEnd" hidden>
-    <p id="gameSay" class="result" aria-live="polite"></p>
-    <div class="tablewrap"><table id="gameTable" class="num"><thead><tr><th scope="col">名次</th><th scope="col" class="left">誰來分配</th><th scope="col">平均成本</th><th scope="col">扣掉流量本身需要的頻寬</th></tr></thead><tbody></tbody></table></div>
+  <div class="bench">
+    <div class="card">
+      <div class="legend dark"><span><i class="k cols"></i>到達的封包</span><span><i class="k line" style="--c:#7fe3f5"></i>你分配的頻寬</span></div>
+      <div class="stage"><canvas id="gameCanvas" height="410" role="img" aria-label="到達的封包、你分配的頻寬與排隊長度"></canvas></div>
+      <div class="levels" role="group" aria-label="選擇頻寬" id="levels"></div>
+      <p class="hint">點選頻寬，或使用鍵盤的左右方向鍵。</p>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3><svg><use href="#i-flag"/></svg>操作</h3>
+        <button id="gameStart" type="button" class="btn primary full">開始</button>
+        <div class="field"><span class="lab">速度</span>
+          <fieldset class="seg fill"><legend class="sr">遊戲速度</legend>
+            <label><input type="radio" name="gspeed" value="2"><span>慢</span></label>
+            <label><input type="radio" name="gspeed" value="4" checked><span>中</span></label>
+            <label><input type="radio" name="gspeed" value="8"><span>快</span></label>
+          </fieldset></div>
+        <label class="switch"><input type="checkbox" id="gameH"><span></span>顯示 Ĥ</label>
+        <p class="note">先關閉 Ĥ 操作一次，再開啟 Ĥ 操作一次，可以體會 A 組與 B 組的差別。</p>
+      </div>
+      <div class="card">
+        <h3><svg><use href="#i-gauge"/></svg>目前狀態</h3>
+        <dl class="tiles">
+          <div><dt>時槽</dt><dd id="gT"></dd></div>
+          <div><dt>平均成本</dt><dd id="gC"></dd></div>
+          <div><dt>排隊長度</dt><dd id="gQ"></dd></div>
+          <div><dt>累計掉包</dt><dd id="gD"></dd></div>
+        </dl>
+        <p class="note" id="gameLive" role="status"></p>
+      </div>
+    </div>
   </div>
+  <div id="gameEnd" class="card" hidden>
+    <h3><svg><use href="#i-chart"/></svg>比較結果</h3>
+    <p id="gameSay" class="say" aria-live="polite"></p>
+    <div class="tablewrap"><table id="gameTable" class="num"><thead><tr><th scope="col" class="left">名次</th><th scope="col" class="left">分配方式</th><th scope="col">平均成本</th><th scope="col">扣除必要頻寬</th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
 <section id="results" class="wrap">
-  <h2>報告的完整結果</h2>
-  <p class="text">上面只是其中一段流量，輸贏可能是運氣。這裡是每組各訓練 5 次、跑完全部測試流量的平均成本。點是平均，橫線是 95% 信賴區間，越靠左越好。</p>
+  <div class="head">
+    <h2>完整實驗結果</h2>
+    <p>單一段流量的輸贏可能來自運氣，因此報告中每組各訓練 5 次，並在全部的測試流量上取平均。</p>
+  </div>
   <div class="card">
-  <fieldset class="seg wide" id="resTabs"><legend>測試流量</legend>
-    <label><input type="radio" name="res" value="fgn" checked><span>模擬（H 會切換）</span></label>
-    <label><input type="radio" name="res" value="onoff"><span>模擬（ON/OFF）</span></label>
-    <label><input type="radio" name="res" value="lan"><span>真實區域網路</span></label>
-    <label><input type="radio" name="res" value="wan"><span>真實廣域網路</span></label>
-  </fieldset>
-  <p id="resSay" class="result" aria-live="polite"></p>
-  <div class="tablewrap">
-  <table id="resTable" class="num res">
-    <thead><tr><th scope="col">誰來分配</th><th scope="col" class="plot" id="resAxis"></th><th scope="col">平均成本</th><th scope="col">和 A 組的差</th><th scope="col">p 值</th></tr></thead>
-    <tbody></tbody>
-  </table>
+    <div class="tabs">
+      <fieldset class="seg" id="resTabs"><legend class="sr">測試流量</legend>
+        <label><input type="radio" name="res" value="fgn" checked><span>模擬，H 會切換</span></label>
+        <label><input type="radio" name="res" value="onoff"><span>模擬，ON/OFF</span></label>
+        <label><input type="radio" name="res" value="lan"><span>真實區域網路</span></label>
+        <label><input type="radio" name="res" value="wan"><span>真實廣域網路</span></label>
+      </fieldset>
+      <p class="hint">圓點為五次訓練的平均，橫線為 95% 信賴區間，菱形為人工規則。越靠左成本越低。</p>
+    </div>
+    <p id="resSay" class="say" aria-live="polite"></p>
+    <div class="tablewrap">
+    <table id="resTable" class="num res">
+      <thead><tr><th scope="col" class="left">分配方式</th><th scope="col" class="plot" id="resAxis"></th><th scope="col">平均成本</th><th scope="col">與 A 組的差</th><th scope="col">p 值</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
   </div>
-  </div>
-  <h3>所以，碎形特徵有用嗎？</h3>
-  <p class="text">在記憶時有時無的流量上有用，但幫助不大，而且一般的統計量也做得到。它的價值是把很長的歷史整理成一個數字，agent 不用自己從 256 個雜亂的數字裡學。在 Bellcore 的真實流量上則沒有看到明顯的改善，可能是因為它幾乎一直都有記憶，Ĥ 能多提供的訊息就少了。</p>
-  <p class="text">這些 agent 只在模擬流量上訓練過，真實流量是 1989 年的紀錄，所以還不能代表在現代網路上的表現。</p>
 </section>
 </main>
 
+<div class="findings">
+  <div class="wrap">
+    <h2>碎形特徵有用嗎？</h2>
+    <div class="three">
+      <div><strong>0.059</strong><h3>有幫助，但幅度不大</h3><p>在 H 會切換的模擬流量上，加上 Ĥ 的 B 組每個時槽比 A 組少花 0.059，五次訓練都比較好。</p></div>
+      <div><strong>256 → 1</strong><h3>價值在於整理資訊</h3><p>Ĥ 把 256 個時槽的歷史整理成一個數字，agent 不必自行從雜亂的資料中學習。不過一般的統計量也能做到。</p></div>
+      <div><strong>1989</strong><h3>真實流量上尚未看到改善</h3><p>Bellcore 流量幾乎一直具有長記憶，Ĥ 能額外提供的資訊有限。這份資料年代較早，也還不能代表現代網路。</p></div>
+    </div>
+  </div>
+</div>
+
 <footer>
-  <p class="wrap">深度強化學習及其應用，期末專題。網頁與資料放在 <a href="https://github.com/hcaJL/DRL_final_project">GitHub</a>。真實流量來自 <a href="https://ita.ee.lbl.gov/html/contrib/BC.html">The Internet Traffic Archive</a>，由 W. E. Leland 與 D. V. Wilson 提供。</p>
+  <p class="wrap">深度強化學習及其應用，期末專題。程式與資料放在 <a href="https://github.com/hcaJL/DRL_final_project">GitHub</a>。真實流量來自 <a href="https://ita.ee.lbl.gov/html/contrib/BC.html">The Internet Traffic Archive</a>，由 W. E. Leland 與 D. V. Wilson 提供。</p>
 </footer>
 <noscript><p class="wrap">這個頁面需要開啟 JavaScript 才能執行模擬。</p></noscript>
 <script src="js/sim.js"></script>
