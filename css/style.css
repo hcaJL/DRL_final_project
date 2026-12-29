@@ -1,0 +1,95 @@
+@font-face { font-family: "Heading Kai"; src: url("../fonts/heading-kai.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ink: #17233b; --ink-2: #56627a; --rule: #cfd8d3; --bar: #e3f1e6; --page: #ffffff; --shade: #f3f8f4;
+  --A: #257de0; --B: #f47230; --C: #00b894; --D: #f2a600; --E: #ee7fac;
+  --queue: #008a17; --ewma: #6a4ce2; --hhat_lp: #ec4647; --fixed: #5c677d; --me: #17233b;
+  --kai: "Heading Kai", "BiauKai", "DFKai-SB", "Kaiti TC", "PingFang TC", serif;
+  --sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.85 var(--sans); -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.wrap.top { padding-top: 72px; }
+h1, h2, h3 { font-family: var(--kai); font-weight: 400; line-height: 1.35; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.25rem, 6.2vw, 4.25rem); line-height: 1.2; }
+h2 { font-size: clamp(1.625rem, 3.4vw, 2.375rem); margin-bottom: 14px; }
+h3 { font-size: 1.5rem; margin: 48px 0 10px; }
+.lead { font-size: 1.25rem; line-height: 1.8; max-width: 36em; margin: 24px 0 20px; }
+.text { max-width: 40em; margin: 0 0 20px; }
+.result { font-weight: 600; min-height: 1.85em; }
+section.wrap { padding-top: 96px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+a { color: #1b5fb0; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* continuous printer paper: the canvas draws the green bars and the sprocket holes */
+.paper { position: relative; border-inline: 1px solid var(--rule); }
+canvas { display: block; width: 100%; }
+#labCanvas { touch-action: pan-y; }
+.mini { margin-top: 10px; cursor: pointer; }
+.hint { font-size: .9375rem; color: var(--ink-2); margin: 6px 0 12px; }
+.tip { position: absolute; top: 30px; pointer-events: none; background: #fff; border: 1px solid var(--ink); padding: 8px 12px; font-size: .875rem; line-height: 1.6; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+.sw { display: inline-block; width: 14px; height: 14px; background: var(--c); margin-right: 8px; vertical-align: -1px; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 18px 0; }
+.controls .grow { flex: 1 1 320px; }
+label { display: inline-flex; align-items: center; gap: 10px; }
+label .sw { margin-right: 0; }
+.grow { display: grid; grid-template-columns: auto auto 1fr; }
+.big { font-family: var(--kai); font-size: 1.625rem; min-width: 5.2em; }
+input[type=range] { accent-color: var(--ink); width: 100%; min-width: 180px; height: 28px; }
+input[type=checkbox] { accent-color: var(--ink); width: 20px; height: 20px; }
+select, button { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--ink); min-height: 44px; padding: 4px 14px; border-radius: 3px; max-width: 100%; }
+button { cursor: pointer; }
+button:hover, select:hover { background: var(--bar); }
+button.primary { background: var(--ink); color: #fff; min-width: 7em; }
+button.primary:hover { background: #2c3c5e; }
+button[aria-pressed=true] { background: var(--ink); color: #fff; }
+button:disabled { opacity: .45; cursor: default; background: #fff; }
+:focus-visible { outline: 3px solid var(--A); outline-offset: 2px; }
+.seg { border: 0; padding: 0; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; }
+.seg legend { float: left; padding: 0; margin-right: 10px; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.seg span { display: block; border: 1px solid var(--ink); margin-left: -1px; padding: 0 16px; line-height: 42px; }
+.seg input:checked + span { background: var(--ink); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--A); outline-offset: 2px; z-index: 1; }
+.wide { margin: 4px 0 18px; }
+.levels button { flex: 1 1 64px; min-height: 56px; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.levels { gap: 8px; }
+
+.tablewrap { overflow-x: auto; margin: 8px 0 20px; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; padding: 6px 0 10px; }
+th, td { text-align: left; padding: 8px 16px 8px 0; font-weight: 400; vertical-align: middle; }
+tbody th { white-space: nowrap; }
+thead th { color: var(--ink-2); border-bottom: 1px solid var(--ink); font-size: .9375rem; }
+.groups { max-width: 44em; border-block: 1px solid var(--ink); margin-bottom: 8px; }
+.groups caption { max-width: 40em; }
+.groups th { width: 4em; font-weight: 700; padding-left: 12px; }
+.groups tr:nth-child(odd), .num tbody tr:nth-child(odd) { background: var(--bar); }
+.num th:first-child, .num td:first-child { padding-left: 12px; }
+.num td, .num thead th:not(:first-child):not(.plot) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num td.plot, .num th.plot { padding: 0 14px; }
+.num .left { text-align: left !important; }
+.num { border-bottom: 1px solid var(--ink); }
+.res .plot { width: 52%; min-width: 260px; }
+.res svg { display: block; width: 100%; height: 40px; overflow: visible; }
+.res thead svg { height: 24px; }
+.you th, .you td { font-weight: 700; }
+footer.wrap { padding-top: 80px; padding-bottom: 56px; }
+footer { color: var(--ink-2); font-size: .9375rem; }
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; } .wrap.top { padding-top: 40px; } section.wrap { padding-top: 68px; }
+  .grow { grid-template-columns: auto auto; } .grow input { grid-column: 1 / -1; }
+  .controls label:not(.check):not(.seg label) { flex-wrap: wrap; }
+  .levels button { flex-basis: 40px; padding: 4px; }
+  th, td { padding-right: 10px; }
+  .res tbody th { white-space: normal; min-width: 6.5em; line-height: 1.5; }
+  .res .plot { width: auto; min-width: 150px; }
+  .num td.plot, .num th.plot { padding: 0 10px; }
+}
