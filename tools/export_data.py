@@ -1,6 +1,6 @@
 """Export everything the web page needs from the experiment folder (fractal_bw).
 
-usage: python tools/export_data.py /path/to/fractal_bw
+usage: python tools/export_data.py fractal_bw
 writes data/nets/*.js (Q-networks), data/traffic.js, data/bellcore.js, data/results.js
 The files are plain <script> files with base64 payloads, so the page also works when index.html is opened from disk.
 """

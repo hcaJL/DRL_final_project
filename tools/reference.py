@@ -1,5 +1,5 @@
 """Average cost per slot of every policy on the web page's traffic, computed with the original Python code.
-usage: python tools/reference.py /path/to/fractal_bw > reference.json"""
+usage: python tools/reference.py fractal_bw > reference.json"""
 import json, os, re, sys, base64
 import numpy as np
 here = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.abspath(sys.argv[1])

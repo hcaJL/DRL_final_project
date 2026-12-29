@@ -1,5 +1,5 @@
 /* Compares the browser simulator with the Python experiment.  usage: node tools/check.js reference.json
-   reference.json comes from: python tools/reference.py /path/to/fractal_bw */
+   reference.json comes from: python tools/reference.py fractal_bw */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const DRL = require("../js/sim.js"), dir = path.join(__dirname, "../data");
 globalThis.DRL = DRL;

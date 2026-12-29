@@ -1,0 +1,26 @@
+Terminated
+Terminated
+raw_stats 0 371s test cost 14.221 onoff 14.611
+raw_L 0 461s test cost 14.602 onoff 14.832
+raw_trueH 0 379s test cost 14.132 onoff 14.56
+raw 1 363s test cost 14.349 onoff 14.675
+raw_H 1 366s test cost 14.267 onoff 14.643
+raw_stats 1 375s test cost 14.258 onoff 14.672
+raw_trueH 1 371s test cost 14.123 onoff 14.535
+raw_L 1 454s test cost 14.623 onoff 14.824
+raw 2 341s test cost 14.269 onoff 14.617
+raw_H 2 340s test cost 14.205 onoff 14.587
+raw_stats 2 357s test cost 14.163 onoff 14.564
+raw_L 2 426s test cost 14.524 onoff 14.749
+raw_trueH 2 316s test cost 14.119 onoff 14.553
+raw 3 312s test cost 14.254 onoff 14.58
+raw_H 3 323s test cost 14.201 onoff 14.569
+raw_stats 3 322s test cost 14.157 onoff 14.514
+raw_trueH 3 323s test cost 14.091 onoff 14.506
+raw_L 3 396s test cost 14.577 onoff 14.757
+raw 4 320s test cost 14.239 onoff 14.579
+raw_H 4 321s test cost 14.211 onoff 14.572
+raw_stats 4 327s test cost 14.19 onoff 14.594
+raw_L 4 399s test cost 14.594 onoff 14.814
+raw_trueH 4 321s test cost 14.114 onoff 14.551
+ALLDONE
